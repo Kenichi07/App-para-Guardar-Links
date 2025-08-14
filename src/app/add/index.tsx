@@ -7,25 +7,40 @@ import { router } from "expo-router";
 import { Categories } from "@/components/categories";
 import { Input } from "@/components/input";
 import { Button } from "@/components/button";
+import { linkStorage } from "@/storage/link-storage";
 
 export default function Add() {
   const [category, setCategory] = useState("");
   const [name, setName] = useState("");
   const [url, setUrl] = useState("");
 
-  function handleAdd(){
-    if(!category){
-      return Alert.alert("Categoria", "Selecione a categoria");
-    }
+  async function handleAdd(){
+    try{
+      if(!category){
+        return Alert.alert("Categoria", "Selecione a categoria");
+      }
 
-    if(!name.trim()){
-      return Alert.alert("Nome", "Informe o nome")
-    }
+      if(!name.trim()){
+        return Alert.alert("Nome", "Informe o nome")
+      }
 
-    if(!url.trim()){
-      return Alert.alert("URL", "Informe a URL")
+      if(!url.trim()){
+        return Alert.alert("URL", "Informe a URL")
+      }
+
+      await linkStorage.save({
+        id: new Date().getTime().toString(),
+        name,
+        url,
+        category
+      })
+
+      const data = await linkStorage.get()
+      console.log(data)
+    } catch(error){
+      Alert.alert("Erro", "Não foi possivel salvar o link");
+      console.log(error);
     }
-    console.log({category ,name, url});
   }
 
   return(
@@ -42,10 +57,9 @@ export default function Add() {
 
       <View style={styles.form}>
         <Input placeholder="Nome" onChangeText={setName} autoCorrect={false}/>
-        <Input placeholder="URL" onChangeText={setUrl} autoCorrect={false}/>
+        <Input placeholder="URL" onChangeText={setUrl} autoCorrect={false} autoCapitalize="none"/>
         <Button title="Adicionar" onPress={handleAdd}/>
       </View>
-
 
     </View>
   )
