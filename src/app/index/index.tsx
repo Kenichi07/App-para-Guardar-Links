@@ -1,4 +1,4 @@
-import { View, Image, TouchableOpacity, FlatList, Modal, Text } from "react-native" 
+import { View, Image, TouchableOpacity, FlatList, Modal, Text, Alert } from "react-native" 
 import { MaterialIcons } from "@expo/vector-icons"
 import { styles } from "./styles"
 import { colors } from "@/styles/colors"
@@ -6,11 +6,25 @@ import { Categories } from "@/components/categories"
 import { Link } from "@/components/link"
 import { Option } from "@/components/option"
 import { router } from "expo-router"
-import { useState } from "react"
+import { useState, useEffect } from "react"
 import { categories } from "@/utils/categories"
+import { linkStorage } from "@/storage/link-storage"
 
 export default function Index () {
   const [category, setCategory] = useState(categories[0].name);
+
+  async function getLinks() {
+    try {
+      const response = await linkStorage.get()
+      console.log(response)
+    } catch (error) {
+      Alert.alert("Erro", "Não foi possivel listar os links")
+    }
+  }
+
+  useEffect(() => {
+    getLinks()
+  }, [])
   return (
     <View style={styles.container}>
       <View style={styles.header}>
