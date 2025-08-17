@@ -5,8 +5,8 @@ import { colors } from "@/styles/colors"
 import { Categories } from "@/components/categories"
 import { Link } from "@/components/link"
 import { Option } from "@/components/option"
-import { router } from "expo-router"
-import { useState, useEffect } from "react"
+import { router, useFocusEffect } from "expo-router"
+import { useState, useCallback } from "react"
 import { categories } from "@/utils/categories"
 import { LinkStorage, linkStorage } from "@/storage/link-storage"
 
@@ -23,9 +23,11 @@ export default function Index () {
     }
   }
 
-  useEffect(() => {
-    getLinks()
-  }, [category])
+  useFocusEffect(
+    useCallback(() => {
+      getLinks()
+    }, [])
+  )
   return (
     <View style={styles.container}>
       <View style={styles.header}>
