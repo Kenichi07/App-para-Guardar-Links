@@ -8,15 +8,16 @@ import { Option } from "@/components/option"
 import { router } from "expo-router"
 import { useState, useEffect } from "react"
 import { categories } from "@/utils/categories"
-import { linkStorage } from "@/storage/link-storage"
+import { LinkStorage, linkStorage } from "@/storage/link-storage"
 
 export default function Index () {
+  const [links, setLinks] = useState<LinkStorage[]>([])
   const [category, setCategory] = useState(categories[0].name);
 
   async function getLinks() {
     try {
       const response = await linkStorage.get()
-      console.log(response)
+      setLinks(response)
     } catch (error) {
       Alert.alert("Erro", "Não foi possivel listar os links")
     }
@@ -24,7 +25,7 @@ export default function Index () {
 
   useEffect(() => {
     getLinks()
-  }, [])
+  }, [category])
   return (
     <View style={styles.container}>
       <View style={styles.header}>
@@ -38,12 +39,12 @@ export default function Index () {
       <Categories onChange={setCategory} selected={category}/>
 
       <FlatList 
-        data={["1", "2", "3", "4", "5"]} 
-        keyExtractor={(item) => item} 
-        renderItem={() => (
+        data={links} 
+        keyExtractor={(item) => item.id} 
+        renderItem={({ item }) => (
         <Link 
-          name="Rocketseat" 
-          url="https://rocketseat.com.br/" 
+          name={item.name}
+          url={item.url}
           onDetails={() => console.log("Clicou!")}
         />
       )}
